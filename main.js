@@ -220,7 +220,8 @@ document.querySelectorAll('[data-intake]').forEach(button => button.addEventList
 }));
 document.querySelector('.intake-close').addEventListener('click', () => intakeDialog.close());
 
-// Store first; email forwarding is best-effort and never masks a saved enquiry.
+// Store first, then email. If the database is unavailable the email still goes
+// out, so an outage never loses an enquiry.
 for (const form of [enquiryForm, intakeForm]) {
   form.addEventListener('submit', async event => {
     event.preventDefault();
@@ -239,12 +240,19 @@ for (const form of [enquiryForm, intakeForm]) {
     const button = form.querySelector('[type="submit"]'), feedback = form.querySelector('.submit-status');
     button.disabled = true; feedback.textContent = 'Submitting your details…';
     try {
-      const response = await fetch('/api/submissions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-      if (!response.ok) { const result = await response.json().catch(() => ({})); throw new Error(result.error || 'Could not submit. Please try again.'); }
+      const response = await fetch('/api/submissions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }).catch(() => null);
+      const saved = !!response?.ok;
+      // A rejected request (invalid details, too many attempts) stops here. A server
+      // or network failure means the database is unreachable, so carry on to email.
+      if (response && !saved && response.status < 500) { const result = await response.json().catch(() => ({})); throw new Error(result.error || 'Could not submit. Please try again.'); }
       // Email forwarding is independent of database storage. FormSubmit can
       // require recipient activation, so never promise that email was delivered.
       const emailPayload = Object.fromEntries([...values.entries()].filter(([, value]) => typeof value === 'string'));
       emailPayload._cc = 'chiraggupta0999@gmail.com';
+      if (!saved) {
+        emailPayload._subject = `${emailPayload._subject || 'Website enquiry'} (not saved to dashboard)`;
+        emailPayload['Dashboard status'] = 'Not saved to the admin dashboard because the database was unavailable. This enquiry exists only in this email.';
+      }
       let emailDelivered = false;
       try {
         const emailResponse = await fetch('https://formsubmit.co/ajax/worksbynish@gmail.com', {
@@ -253,10 +261,14 @@ for (const form of [enquiryForm, intakeForm]) {
         });
         const emailResult = await emailResponse.json().catch(() => ({}));
         emailDelivered = emailResponse.ok && emailResult.success !== false && emailResult.success !== 'false';
-      } catch { /* the saved enquiry remains available in the private dashboard */ }
-      feedback.textContent = emailDelivered
-        ? 'Thank you. Your details were saved and email alerts were sent.'
-        : 'Your details were saved. Email forwarding could not be confirmed; the enquiry is available in the private dashboard.';
+      } catch { /* a saved enquiry remains available in the private dashboard */ }
+      if (!saved && !emailDelivered) throw new Error('We could not submit your details just now. Please try again shortly, or message our admin on WhatsApp using the number below.');
+      const received = saved ? 'saved' : 'sent to our team';
+      feedback.textContent = !saved
+        ? 'Thank you. Your details were sent to our team.'
+        : emailDelivered
+          ? 'Thank you. Your details were saved and email alerts were sent.'
+          : 'Your details were saved. Email forwarding could not be confirmed; the enquiry is available in the private dashboard.';
       if (kind === 'resources') {
         const selected = values.get('Resource requested');
         const resourceLink = form.querySelector('.resource-download');
@@ -279,13 +291,13 @@ for (const form of [enquiryForm, intakeForm]) {
           autoDownload.click();
           autoDownload.remove();
           updateResourceWhatsApp();
-          feedback.textContent = 'Thank you. Your details were saved and your guide is downloading. Use the link below if it does not start.';
+          feedback.textContent = `Thank you. Your details were ${received} and your guide is downloading. Use the link below if it does not start.`;
         } else {
           resourceLink.href = '/resources/';
           resourceLink.removeAttribute('download');
           resourceLink.textContent = 'Open the free guides ↗';
           resourceLink.hidden = false;
-          feedback.textContent = 'Thank you. Your details were saved.';
+          feedback.textContent = `Thank you. Your details were ${received}.`;
         }
       }
     } catch (error) {
