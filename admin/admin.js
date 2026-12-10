@@ -15,7 +15,9 @@ const status = document.querySelector('#dashboard-status');
 const signOut = document.querySelector('#sign-out');
 const submissionsNode = document.querySelector('#submissions');
 const sourceList = document.querySelector('#source-list');
-let client, submissions = [], sources = [], includeArchived = false;
+const resourceList = document.querySelector('#resource-list');
+const resourceStatus = document.querySelector('#resource-status');
+let client, submissions = [], sources = [], resources = [], includeArchived = false;
 const activeSubmissions = () => submissions.filter(item => !item.archived_at);
 
 function recoveryType() {
@@ -132,8 +134,61 @@ function renderSources() {
   }
 }
 
-function addControlLabel(parent, text, control) {
-  const label = document.createElement('label'); label.className = 'lead-field';
+function renderResources() {
+  resourceList.replaceChildren();
+  if (!resources.length) {
+    const empty = document.createElement('p');
+    empty.textContent = 'No guides published yet. Add the first PDF above and it appears on the free resources page immediately.';
+    resourceList.append(empty);
+    return;
+  }
+  for (const item of resources) {
+    const row = document.createElement('article');
+    row.className = `resource-row${item.isActive ? '' : ' is-paused'}`;
+    const details = document.createElement('div');
+    const title = document.createElement('h3'); title.textContent = item.title;
+    const summary = document.createElement('p'); summary.textContent = item.summary;
+    const meta = document.createElement('p'); meta.className = 'resource-meta';
+    const size = item.size ? `${(item.size / 1024 / 1024).toFixed(1)} MB` : 'PDF';
+    meta.textContent = `${size} · added ${new Date(item.createdAt).toLocaleDateString()} · ${item.isActive ? 'Live' : 'Hidden'}`;
+    if (item.fileAvailable === false) {
+      const missing = document.createElement('span'); missing.className = 'resource-warning'; missing.textContent = ' · file missing, re-upload';
+      meta.append(missing);
+    }
+    details.append(title, summary, meta);
+    const actions = document.createElement('div'); actions.className = 'resource-actions';
+    const view = document.createElement('a'); view.className = 'admin-link'; view.href = item.url; view.target = '_blank'; view.rel = 'noopener'; view.textContent = 'Open PDF ↗';
+    const toggle = document.createElement('button'); toggle.className = 'admin-link'; toggle.type = 'button'; toggle.textContent = item.isActive ? 'Hide from website' : 'Show on website';
+    toggle.addEventListener('click', async () => {
+      toggle.disabled = true;
+      try {
+        const session = await currentSession();
+        const result = await adminRequest(session, '/api/admin-resources', 'PATCH', { id: item.id, isActive: !item.isActive });
+        Object.assign(item, result.resource);
+        renderResources();
+        resourceStatus.textContent = `“${item.title}” is now ${item.isActive ? 'live on' : 'hidden from'} the resources page.`;
+      } catch (error) { resourceStatus.textContent = error.message; toggle.disabled = false; }
+    });
+    const remove = document.createElement('button'); remove.className = 'admin-link delete-action'; remove.type = 'button'; remove.textContent = 'Delete guide';
+    let armed = false, resetTimer;
+    remove.addEventListener('click', async () => {
+      if (!armed) { armed = true; remove.textContent = 'Click again to delete'; resetTimer = setTimeout(() => { armed = false; remove.textContent = 'Delete guide'; }, 5000); return; }
+      clearTimeout(resetTimer); armed = false; remove.disabled = true;
+      try {
+        const session = await currentSession();
+        await adminRequest(session, '/api/admin-resources', 'DELETE', { id: item.id });
+        resources = resources.filter(entry => entry.id !== item.id);
+        renderResources();
+        resourceStatus.textContent = `“${item.title}” deleted.`;
+      } catch (error) { resourceStatus.textContent = error.message; remove.textContent = 'Delete guide'; remove.disabled = false; }
+    });
+    actions.append(view, toggle, remove);
+    row.append(details, actions);
+    resourceList.append(row);
+  }
+}
+
+function addControlLabel(parent, text, control) {  const label = document.createElement('label'); label.className = 'lead-field';
   const caption = document.createElement('span'); caption.textContent = text; label.append(caption, control); parent.append(label); return label;
 }
 
@@ -208,7 +263,7 @@ function renderSubmission(item) {
 }
 
 function render() {
-  renderSummary(); renderMatches(); renderSources();
+  renderSummary(); renderMatches(); renderSources(); renderResources();
   const kind = document.querySelector('#kind-filter').value;
   const query = document.querySelector('#search').value.trim().toLowerCase();
   submissionsNode.replaceChildren();
@@ -232,10 +287,11 @@ function exportCsv() {
 
 async function load(session) {
   const archivedQuery = includeArchived ? '?include_archived=true' : '';
-  const [leadResult, sourceResult] = await Promise.all([
-    adminRequest(session, `/api/admin-submissions${archivedQuery}`), adminRequest(session, '/api/admin-sources')
+  const [leadResult, sourceResult, resourceResult] = await Promise.all([
+    adminRequest(session, `/api/admin-submissions${archivedQuery}`), adminRequest(session, '/api/admin-sources'),
+    adminRequest(session, '/api/admin-resources').catch(() => ({ resources: [] }))
   ]);
-  submissions = leadResult.submissions; sources = sourceResult.sources; login.hidden = true; dashboard.hidden = false; signOut.hidden = false; render();
+  submissions = leadResult.submissions; sources = sourceResult.sources; resources = resourceResult.resources; login.hidden = true; dashboard.hidden = false; signOut.hidden = false; render();
 }
 
 async function initialize() {
@@ -295,8 +351,8 @@ backToLogin.addEventListener('click', () => {
   loginTitle.textContent = 'Welcome back.'; loginIntro.textContent = 'Sign in to manage leads, sources and follow-up.';
   loginStatus.textContent = '';
 });
-signOut.addEventListener('click', async () => { await client.auth.signOut(); submissions = []; sources = []; submissionsNode.replaceChildren(); dashboard.hidden = true; signOut.hidden = true; login.hidden = false; });
-document.querySelector('#refresh').addEventListener('click', async () => { try { await load(await currentSession()); status.textContent = `Loaded ${submissions.length} leads and ${sources.length} sources.`; } catch (error) { status.textContent = error.message; } });
+signOut.addEventListener('click', async () => { await client.auth.signOut(); submissions = []; sources = []; resources = []; submissionsNode.replaceChildren(); resourceList.replaceChildren(); dashboard.hidden = true; signOut.hidden = true; login.hidden = false; });
+document.querySelector('#refresh').addEventListener('click', async () => { try { await load(await currentSession()); status.textContent = `Loaded ${submissions.length} leads, ${sources.length} sources and ${resources.length} guides.`; } catch (error) { status.textContent = error.message; } });
 document.querySelector('#export-csv').addEventListener('click', exportCsv);
 document.querySelector('#match-business').addEventListener('change', renderMatches);
 document.querySelector('#include-archived').addEventListener('change', async event => { includeArchived = event.currentTarget.checked; try { await load(await currentSession()); } catch (error) { status.textContent = error.message; } });
@@ -307,4 +363,32 @@ document.querySelector('#source-form').addEventListener('submit', async event =>
   try { const session = await currentSession(); const result = await adminRequest(session, '/api/admin-sources', 'POST', { label }); sources.push(result.source); input.value = ''; render(); status.textContent = `Source “${label}” added. It is now available in new forms.`; }
   catch (error) { status.textContent = error.message; }
   finally { button.disabled = false; }
+});
+document.querySelector('#resource-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const titleInput = document.querySelector('#new-resource-title');
+  const summaryInput = document.querySelector('#new-resource-summary');
+  const fileInput = document.querySelector('#new-resource-file');
+  const file = fileInput.files?.[0];
+  const title = titleInput.value.trim(), summary = summaryInput.value.trim();
+  if (!file) { resourceStatus.textContent = 'Choose a PDF file to upload.'; return; }
+  if (file.type !== 'application/pdf' && !/\.pdf$/i.test(file.name)) { resourceStatus.textContent = 'The guide must be a PDF file.'; return; }
+  if (file.size > 20 * 1024 * 1024) { resourceStatus.textContent = 'The PDF must be smaller than 20 MB.'; return; }
+  const button = event.currentTarget.querySelector('button'); button.disabled = true;
+  resourceStatus.textContent = 'Uploading the guide…';
+  let created = null;
+  try {
+    const session = await currentSession();
+    const result = await adminRequest(session, '/api/admin-resources', 'POST', { title, summary, fileName: file.name, size: file.size });
+    created = result.resource;
+    const upload = await client.storage.from('grover-resources').uploadToSignedUrl(result.upload.path, result.upload.token, file, { contentType: 'application/pdf' });
+    if (upload.error) throw new Error(upload.error.message || 'The PDF could not be uploaded.');
+    await adminRequest(session, '/api/admin-resources', 'PATCH', { id: created.id, uploaded: true });
+    event.currentTarget.reset();
+    resourceStatus.textContent = `“${created.title}” is live on the resources page.`;
+    await load(session);
+  } catch (error) {
+    if (created) { try { await adminRequest(await currentSession(), '/api/admin-resources', 'DELETE', { id: created.id }); } catch {} }
+    resourceStatus.textContent = error.message;
+  } finally { button.disabled = false; }
 });
