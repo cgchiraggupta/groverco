@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Grover & Co. website and admin panel guide</title>
+<style>
+  @page { size: A4; margin: 17mm 16mm 19mm;
+    @bottom-left { content: "Grover & Co. · Website and admin panel guide"; font: 8pt Arial, Helvetica, sans-serif; color: #7b857a; }
+    @bottom-right { content: counter(page); font: 8pt Arial, Helvetica, sans-serif; color: #7b857a; } }
+  @page cover { margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } }
+  :root { --green: #1b3727; --ink: #1f2a22; --muted: #5f6a60; --gold: #a07c2c; --line: #d5dbd2; --cream: #f7f3e7; --mark: #f2c84b; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; color: var(--ink); font: 10.2pt/1.52 Arial, Helvetica, sans-serif; background: #fff; }
+  h1, h2, h3 { font-family: Georgia, 'Times New Roman', serif; color: var(--green); font-weight: normal; margin: 0; }
+  h2 { font-size: 21pt; line-height: 1.15; margin-bottom: 8px; }
+  h3 { font-size: 12.5pt; margin: 16px 0 5px; }
+  p { margin: 0 0 8px; }
+  a { color: inherit; }
+  strong { color: #16241b; }
+  .eyebrow { font: 700 7.5pt/1 Arial, Helvetica, sans-serif; letter-spacing: .16em; color: var(--gold); text-transform: uppercase; margin: 0 0 9px; }
+  .lead { font-size: 11pt; color: #33423a; margin-bottom: 12px; }
+  section { break-before: page; }
+  section.flow-on { break-before: auto; margin-top: 20px; }
+
+  .cover { page: cover; break-before: auto; width: 210mm; height: 297mm; background: #14231a; color: #f3eee1; padding: 30mm 22mm 22mm; display: flex; flex-direction: column; }
+  .cover .wordmark { font: 700 15pt/1 Georgia, serif; letter-spacing: .05em; }
+  .cover .wordmark span { color: #d2b477; font-weight: normal; }
+  .cover .wordmark small { display: block; margin-top: 7px; font: 7pt/1 Arial, sans-serif; letter-spacing: .22em; color: #b3b9a9; }
+  .cover h1 { color: #f3eee1; font-size: 40pt; line-height: 1.08; margin-top: 62mm; }
+  .cover h1 em { color: #d2b477; }
+  .cover .sub { font-size: 12.5pt; line-height: 1.55; color: #c9d1c4; max-width: 125mm; margin-top: 9mm; }
+  .cover .foot { margin-top: auto; display: flex; justify-content: space-between; border-top: 1px solid #3c4a3b; padding-top: 6mm; font-size: 8.5pt; letter-spacing: .1em; color: #b3b9a9; text-transform: uppercase; }
+
+  figure { margin: 10px 0 12px; break-inside: avoid; }
+  figure img { display: block; width: 100%; border: 1px solid #c3cbc0; border-radius: 3px; }
+  figcaption { font-size: 8.3pt; color: var(--muted); margin-top: 5px; }
+  .narrow { width: 78%; margin-left: auto; margin-right: auto; }
+  .split { display: grid; grid-template-columns: 1.12fr 1fr; gap: 18px; align-items: start; break-inside: avoid; }
+  .split figure { margin: 0; }
+  .split.wide { grid-template-columns: 1.5fr 1fr; }
+
+  ol.legend { list-style: none; counter-reset: mark; padding: 0; margin: 8px 0 10px; }
+  ol.legend li { counter-increment: mark; position: relative; padding-left: 29px; margin: 0 0 6px; break-inside: avoid; }
+  ol.legend li::before { content: counter(mark); position: absolute; left: 0; top: 1px; width: 19px; height: 19px; border-radius: 50%; background: var(--mark); color: #17130a; font: 700 8.6pt/19px Arial, sans-serif; text-align: center; }
+  ol.legend.cols { columns: 2; column-gap: 22px; }
+  ol.steps { margin: 6px 0 10px; padding-left: 20px; }
+  ol.steps li { margin-bottom: 4px; padding-left: 3px; }
+  ul { margin: 6px 0 10px; padding-left: 18px; }
+  ul li { margin-bottom: 4px; }
+
+  .note { border-left: 3px solid #c9a856; background: var(--cream); padding: 9px 13px; margin: 11px 0; break-inside: avoid; }
+  .note p:last-child, .note ul:last-child, .note ol:last-child { margin-bottom: 0; }
+  .note .eyebrow { margin-bottom: 6px; }
+  .note.alert { border-left-color: #b4513c; background: #fbf1ee; }
+  .note.alert .eyebrow { color: #a2412c; }
+
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 12px; font-size: 9.4pt; }
+  th { text-align: left; font: 700 7.6pt/1.3 Arial, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); border-bottom: 1.5px solid var(--green); padding: 5px 8px 5px 0; }
+  td { vertical-align: top; border-bottom: 1px solid var(--line); padding: 6px 10px 6px 0; }
+  tr { break-inside: avoid; }
+  td:first-child { white-space: nowrap; }
+  td.wrap { white-space: normal; }
+
+  .links { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin: 10px 0 14px; }
+  .links div { border: 1px solid var(--line); padding: 9px 12px; }
+  .links b { display: block; font: 700 7.4pt/1 Arial, sans-serif; letter-spacing: .13em; color: var(--gold); text-transform: uppercase; margin-bottom: 5px; }
+  .links span { font-size: 11pt; color: var(--green); }
+
+  .contents { display: grid; grid-template-columns: 1fr 1fr; gap: 0 26px; margin-top: 8px; }
+  .contents h3 { margin-top: 6px; }
+  .contents ol { margin: 4px 0 0; padding-left: 19px; }
+  .contents li { margin-bottom: 3px; }
+
+  .flow { display: grid; grid-template-columns: 1fr 18px 1fr 18px 1fr; align-items: stretch; margin: 12px 0 6px; break-inside: avoid; }
+  .flow div { border: 1px solid #b9c3b6; background: #f3f6f1; padding: 9px 11px; font-size: 9.4pt; }
+  .flow div b { display: block; color: var(--green); font-size: 10pt; margin-bottom: 3px; }
+  .flow i { align-self: center; text-align: center; font-style: normal; color: var(--gold); font-size: 13pt; }
+  .key { display: inline-block; border: 1px solid #b9c3b6; border-radius: 3px; background: #f3f6f1; padding: 0 5px; font-size: 9.2pt; white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="wordmark">GROVER <span>&amp; CO.</span><small>STRATEGY · CREATIVE</small></div>
+  <h1>Your website<br>and <em>admin panel.</em></h1>
+  <p class="sub">A practical guide to how the Grover &amp; Co. website collects enquiries, and how to find, follow up and manage every lead in the private admin panel.</p>
+  <div class="foot"><span>www.groverco.in</span><span>Guide · December 2026</span></div>
+</div>
+
+<section>
+  <p class="eyebrow">Start here</p>
+  <h2>What this guide covers.</h2>
+  <p class="lead">The website has two sides. Visitors see the public site, where they read about the two businesses and fill in forms. You see the private admin panel, where every form entry arrives as a lead for you to follow up.</p>
+
+  <div class="links">
+    <div><b>Public website</b><span>www.groverco.in</span></div>
+    <div><b>Admin panel (private)</b><span>www.groverco.in/admin/</span></div>
+    <div><b>Free guides page</b><span>www.groverco.in/resources/</span></div>
+    <div><b>WhatsApp shown to visitors</b><span>+91 82879 80063</span></div>
+  </div>
+
+  <div class="note">
+    <p class="eyebrow">A simple daily routine</p>
+    <ol class="steps">
+      <li>Open <strong>www.groverco.in/admin/</strong> and sign in.</li>
+      <li>Look at the <strong>New</strong> and <strong>Follow-ups due</strong> numbers at the top.</li>
+      <li>Call or message each of those leads. Press <strong>Mark contacted</strong>, write a short note and set the next follow-up date.</li>
+      <li>Set finished leads to <strong>Closed</strong>. Archive test or irrelevant entries.</li>
+    </ol>
+  </div>
+
+  <div class="contents">
+    <div>
+      <h3>Part 1 · The public website</h3>
+      <ol>
+        <li>The home page at a glance</li>
+        <li>Services and the enquiry button</li>
+        <li>The forms visitors fill in</li>
+        <li>What happens after a form is sent</li>
+      </ol>
+    </div>
+    <div>
+      <h3>Part 2 · The admin panel</h3>
+      <ol start="5">
+        <li>Signing in</li>
+        <li>The lead workspace at a glance</li>
+        <li>Working on a lead</li>
+        <li>Finding leads</li>
+        <li>Lead sources</li>
+        <li>Matching creators with businesses</li>
+        <li>Exporting to Google Sheets</li>
+        <li>Quick help</li>
+      </ol>
+    </div>
+  </div>
+  <p style="margin-top:14px;color:var(--muted);font-size:9pt">All admin screenshots in this guide use made-up sample leads. Numbers in yellow circles on a screenshot match the numbered list next to it.</p>
+</section>
+
+<section>
+  <p class="eyebrow">Part 1 · The public website</p>
+  <h2>1. The home page at a glance.</h2>
+  <p class="lead">This is what a visitor sees first. Everything on the public site leads to one of four forms, and every form lands in your admin panel.</p>
+  <figure><img src="shots/01-home.png" alt="Top of the Grover and Co. home page"><figcaption>The top of the home page at www.groverco.in.</figcaption></figure>
+  <ol class="legend">
+    <li><strong>Top menu.</strong> Jumps to the three parts of the page: <em>Our association</em> (about the two businesses), <em>Grover Strategy House</em> and <em>Works by Nish</em>.</li>
+    <li><strong>Get started bar.</strong> Three buttons that each open a form: <em>Access free resources</em>, <em>Join as a creator</em> and <em>Business branding form</em>.</li>
+    <li><strong>Get in touch.</strong> Jumps to the contact cards at the bottom, which show LinkedIn, Instagram, the office address and the phone number for each business.</li>
+  </ol>
+  <p>Scrolling down, the page continues with the two business cards, then the list of services (next page), then the contact cards. The footer has a link to the <strong>Privacy Notice</strong>, which explains to visitors how their form details are used.</p>
+</section>
+
+<section>
+  <p class="eyebrow">Part 1 · The public website</p>
+  <h2>2. Services and the enquiry button.</h2>
+  <p class="lead">Each business has its own list of nine services. A visitor opens a list, picks a service and enquires about it.</p>
+  <div class="split wide">
+    <figure><img src="shots/02-services.png" alt="The services list opened for Grover Strategy House"><figcaption>The Grover Strategy House list, opened.</figcaption></figure>
+    <div>
+      <ol class="legend">
+        <li><strong>View services.</strong> Clicking a business heading opens or closes its list of services.</li>
+        <li><strong>Enquire about this service.</strong> Opens the enquiry form with that service already chosen, so you know exactly what the visitor wants.</li>
+      </ol>
+      <p>Under each list, <em>Tell us what you need</em> opens the same form for a requirement that is not listed.</p>
+      <div class="note"><p>The service a visitor enquired about appears on their lead in the admin panel, under <strong>Practice</strong> and <strong>Service</strong>.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <p class="eyebrow">Part 1 · The public website</p>
+  <h2>3. The forms visitors fill in.</h2>
+  <div class="split wide">
+    <figure><img src="shots/03-enquiry-form.png" alt="The service enquiry form"><figcaption>The service enquiry form.</figcaption></figure>
+    <div>
+      <ol class="legend">
+        <li>The business and service the visitor chose.</li>
+        <li>Fields marked <strong>*</strong> must be filled in before the form can be sent.</li>
+        <li>The visitor must agree to be contacted. Without this tick the form will not send.</li>
+        <li><strong>Send enquiry</strong> submits the form.</li>
+        <li>If the form cannot be sent, this line points the visitor to your WhatsApp number instead.</li>
+      </ol>
+      <p>Every form on the site ends with the same WhatsApp line, so a visitor always has another way to reach you.</p>
+    </div>
+  </div>
+  <h3>The four forms</h3>
+  <table>
+    <tr><th>Form</th><th>Where the visitor finds it</th><th>Shown in the admin panel as</th></tr>
+    <tr><td>Service enquiry</td><td class="wrap">“Enquire about this service” on any service</td><td>service</td></tr>
+    <tr><td>Free resources</td><td class="wrap">“Access free resources” in the Get started bar. The chosen guide downloads as a PDF once the form is sent.</td><td>resources</td></tr>
+    <tr><td>Join as a creator</td><td class="wrap">“Join as a creator” in the Get started bar. Asks for niche, platform, location and content formats.</td><td>creator</td></tr>
+    <tr><td>Business branding</td><td class="wrap">“Business branding form” in the Get started bar. Asks what kind of creator the business is looking for.</td><td>business</td></tr>
+  </table>
+  <p>The creator and business forms have one extra, optional tick box that allows their details to be shared with a suitable match. Section 10 explains how you use this.</p>
+</section>
+
+<section>
+  <p class="eyebrow">Part 1 · The public website</p>
+  <h2>4. What happens after a form is sent.</h2>
+  <div class="flow">
+    <div><b>1. Visitor sends a form</b>The website checks that the required details and the consent tick are there.</div><i>→</i>
+    <div><b>2. Saved as a lead</b>The entry is stored and appears in your admin panel straight away.</div><i>→</i>
+    <div><b>3. Email alert</b>A copy is emailed to the business inbox and to the second inbox set up for the site.</div>
+  </div>
+  <p>The admin panel is the main record. The email is an alert so you know something new has arrived.</p>
+
+  <h3>When something goes wrong</h3>
+  <table>
+    <tr><th>Situation</th><th>What happens</th><th>What you do</th></tr>
+    <tr><td class="wrap">The lead cannot be saved because the admin panel’s storage is unavailable</td><td class="wrap">The email is still sent. Its subject ends with <strong>(not saved to dashboard)</strong>.</td><td class="wrap">Follow up from the email. This lead will not appear in the admin panel.</td></tr>
+    <tr><td class="wrap">The lead is saved but the email does not go out</td><td class="wrap">The visitor is told their details were saved.</td><td class="wrap">Nothing is lost. The lead is in the admin panel.</td></tr>
+    <tr><td class="wrap">Neither works</td><td class="wrap">The visitor sees an error and is asked to message you on WhatsApp.</td><td class="wrap">Reply on WhatsApp and tell your website developer.</td></tr>
+  </table>
+  <div class="note"><p>To stop misuse, one visitor can send at most 10 forms in 10 minutes. After that they are asked to try again later.</p></div>
+
+  <h3>The free guides page</h3>
+  <div class="split">
+    <figure><img src="shots/04-resources-page.png" alt="The free resources page"><figcaption>www.groverco.in/resources/</figcaption></figure>
+    <div>
+      <p>The two starter guides can also be read online or downloaded here: the <strong>Business Readiness Checklist</strong> and the <strong>Creator Collaboration Readiness Checklist</strong>.</p>
+      <p>At the bottom, <strong>WhatsApp Admin</strong> lets a visitor ask for a guide made specially for their business. It opens WhatsApp with a ready-written message to +91 82879 80063.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <p class="eyebrow">Part 2 · The admin panel</p>
+  <h2>5. Signing in.</h2>
+  <p class="lead">The admin panel is private. Only email addresses that have been approved as administrators can open it.</p>
+  <div class="split">
+    <figure><img src="shots/10-admin-login.png" alt="The admin sign-in screen"><figcaption>www.groverco.in/admin/</figcaption></figure>
+    <div>
+      <ol class="legend">
+        <li>Type your admin email address.</li>
+        <li>Type your password.</li>
+        <li>Press <strong>Sign in</strong>. Your leads open.</li>
+        <li><strong>Forgot password?</strong> Type your email in the first box, then press this. A reset link is emailed to you.</li>
+      </ol>
+    </div>
+  </div>
+  <h3>Good to know</h3>
+  <ul>
+    <li><strong>Any device works.</strong> You can sign in from any browser on a computer or phone, using the same email and password.</li>
+    <li><strong>You are signed out when you close the tab.</strong> This is deliberate, so nobody else using the same device can open your leads. Sign in again next time.</li>
+    <li><strong>Resetting your password.</strong> The emailed link opens a screen that asks for a new password twice. Use at least 8 characters, then press <strong>Save password</strong>.</li>
+    <li><strong>Sign out</strong> is at the top right of the admin panel. Use it on a shared device.</li>
+  </ul>
+  <div class="note alert"><p class="eyebrow">Keep it private</p><p>Do not share your password in group chats or by email. If someone else needs access, ask your website developer to add them as a separate administrator with their own login.</p></div>
+</section>
+
+<section>
+  <p class="eyebrow">Part 2 · The admin panel</p>
+  <h2>6. The lead workspace at a glance.</h2>
+  <figure><img src="shots/11-admin-summary.png" alt="The top of the lead workspace"><figcaption>The top of the admin panel after signing in. Sample data.</figcaption></figure>
+  <ol class="legend cols">
+    <li><strong>Sign out.</strong></li>
+    <li><strong>Admin guide</strong> opens this guide. <strong>Open Google Sheet</strong> opens your tracker. <strong>Export sheet-ready CSV</strong> downloads your leads (section 11). <strong>Refresh</strong> reloads the list to show anything new.</li>
+    <li><strong>Summary numbers</strong>, explained below.</li>
+    <li><strong>Leads by source</strong> shows where your leads came from.</li>
+  </ol>
+  <table>
+    <tr><th>Number</th><th>What it counts</th></tr>
+    <tr><td>All leads</td><td class="wrap">Every lead that has not been archived.</td></tr>
+    <tr><td>New</td><td class="wrap">Leads nobody has worked on yet (status New).</td></tr>
+    <tr><td>Contacted leads</td><td class="wrap">Leads with status Contacted, or with at least one contact attempt recorded.</td></tr>
+    <tr><td>Contact attempts</td><td class="wrap">How many times in total <strong>Mark contacted</strong> has been pressed.</td></tr>
+    <tr><td>Urgent · red</td><td class="wrap">Leads you gave a red marker.</td></tr>
+    <tr><td>Follow-ups due</td><td class="wrap">Leads whose follow-up date is today or earlier and that are not closed.</td></tr>
+  </table>
+  <p>Below the summary, the page continues with <strong>Lead sources</strong> (section 9), the creator matching tool (section 10), the filters (section 8) and then one card for every lead (section 7). The panel shows your latest 500 entries.</p>
+</section>
+
+<section>
+  <p class="eyebrow">Part 2 · The admin panel</p>
+  <h2>7. Working on a lead.</h2>
+  <p>Each form entry is shown as one card.</p>
+  <figure style="width:88%;margin-left:auto;margin-right:auto"><img src="shots/15-admin-lead.png" alt="A lead card in the admin panel"><figcaption>A lead card. Sample data.</figcaption></figure>
+  <ol class="legend cols">
+    <li><strong>Type and time.</strong> Which form it came from (service, resources, creator or business) and when.</li>
+    <li><strong>Source and marker</strong> at a glance.</li>
+    <li><strong>What the visitor wrote</strong>: phone, email, service and the rest of their answers.</li>
+    <li><strong>Source, Priority marker, Next follow-up, Lead status.</strong> Change these as you work on the lead.</li>
+    <li><strong>Internal notes.</strong> Only administrators see these. Write call outcomes and next steps here.</li>
+    <li><strong>Save lead details.</strong> Nothing in 4 or 5 is kept until you press this.</li>
+    <li><strong>Mark contacted.</strong> Press once for every call or message. It adds one attempt, records the time and sets the status to Contacted.</li>
+    <li><strong>Archive lead.</strong> Hides the lead from your totals without deleting it. You can restore it later.</li>
+    <li><strong>Delete lead.</strong> Press twice within five seconds. This is permanent.</li>
+  </ol>
+  <table>
+    <tr><th>Setting</th><th>Choices</th></tr>
+    <tr><td>Lead status</td><td class="wrap"><strong>New</strong> (not started) · <strong>Reviewing</strong> (you are looking into it) · <strong>Contacted</strong> (you have reached out) · <strong>Closed</strong> (finished, won or lost)</td></tr>
+    <tr><td>Priority marker</td><td class="wrap"><strong>Standard</strong> · <strong>Red</strong> = urgent · <strong>Blue</strong> = follow up</td></tr>
+    <tr><td>Next follow-up</td><td class="wrap">A date. On that day the lead is counted under <strong>Follow-ups due</strong> until you close it or move the date.</td></tr>
+  </table>
+</section>
+
+<section>
+  <p class="eyebrow">Part 2 · The admin panel</p>
+  <h2>8. Finding leads.</h2>
+  <figure><img src="shots/14-admin-filters.png" alt="The filters above the lead list"><figcaption>The filters sit just above the lead cards.</figcaption></figure>
+  <ol class="legend">
+    <li><strong>Show.</strong> Choose one type of lead: service enquiries, free resources, creators or businesses.</li>
+    <li><strong>Search.</strong> Type any word: a name, phone number, source, niche or city. The list narrows as you type.</li>
+    <li><strong>Include archived.</strong> Tick this to see archived leads as well. Each archived card has a <strong>Restore lead</strong> button.</li>
+  </ol>
+  <p>The line under the filters tells you how many leads are shown.</p>
+
+  <section class="flow-on">
+    <h2>9. Lead sources.</h2>
+    <p>A source is where a lead heard about you, such as Instagram or a referral. Visitors pick one from the list <em>How did you hear about us?</em> on each form. You control that list here.</p>
+    <div class="split wide">
+      <figure><img src="shots/12-admin-sources.png" alt="The lead sources list"><figcaption>Lead sources. Some rows are hidden to keep the picture short.</figcaption></figure>
+      <ol class="legend">
+        <li><strong>Add a source.</strong> Type a name, for example “Trade fair”, and press <strong>Add source</strong>.</li>
+        <li><strong>Rename</strong> a source by editing its name.</li>
+        <li><strong>Active in forms.</strong> Ticked sources are offered to visitors.</li>
+        <li><strong>Save</strong> after renaming or changing the tick.</li>
+        <li><strong>Paused.</strong> Untick and save to stop offering a source. It stays on older leads.</li>
+      </ol>
+    </div>
+  </section>
+</section>
+
+<section>
+  <p class="eyebrow">Part 2 · The admin panel</p>
+  <h2>10. Matching creators with businesses.</h2>
+  <p class="lead">When a business tells you what kind of creator it wants, this tool lists the creators who fit.</p>
+  <figure><img src="shots/13-admin-matching.png" alt="The creator matching tool"><figcaption>Creators suggested for a sample business request.</figcaption></figure>
+  <ol class="legend">
+    <li><strong>Choose a business request.</strong> A name followed by “matching not enabled” means that business did not tick the sharing box, so no suggestions are shown for it.</li>
+    <li><strong>How well each creator fits.</strong> Four things are compared: platform, niche, location and content format. The best matches come first.</li>
+    <li><strong>Prepare introduction draft.</strong> Opens a ready-written email addressed to both sides in your own email app.</li>
+  </ol>
+  <div class="note"><p><strong>Nothing is sent automatically.</strong> The introduction is only a draft. Read it, change anything you like, and send it yourself when you are happy. Only creators and businesses who ticked the sharing box are ever suggested.</p></div>
+
+  <section class="flow-on">
+    <h2>11. Exporting to Google Sheets.</h2>
+    <ol class="steps">
+      <li>At the top of the admin panel, press <strong>Export sheet-ready CSV</strong>. A file named <span class="key">grover-leads-date.csv</span> downloads. It contains your active leads, not the archived ones.</li>
+      <li>Press <strong>Open Google Sheet</strong> to open your tracker.</li>
+      <li>In Google Sheets choose <strong>File → Import → Upload</strong>, pick the file and import it as a new tab.</li>
+      <li>Copy the rows, without the heading row, into the <strong>Leads</strong> tab starting at cell A2.</li>
+    </ol>
+    <p>The sheet is a snapshot. Changes made in the sheet do not come back to the website, so keep updating leads in the admin panel.</p>
+  </section>
+</section>
+
+<section>
+  <p class="eyebrow">Part 2 · The admin panel</p>
+  <h2>12. Quick help.</h2>
+  <table>
+    <tr><th>What you see</th><th>What it means and what to do</th></tr>
+    <tr><td class="wrap">“Unable to sign in. Check your credentials and try again.”</td><td class="wrap">The email or password is wrong. Check for extra spaces and capital letters, or use <strong>Forgot password?</strong></td></tr>
+    <tr><td class="wrap">“This account does not have admin access.”</td><td class="wrap">Your login works but your email is not on the list of administrators. Ask your website developer to add it.</td></tr>
+    <tr><td class="wrap">“Session expired. Please sign in again.”</td><td class="wrap">You were signed in for a long time. Sign in again; nothing is lost.</td></tr>
+    <tr><td class="wrap">The password reset email does not arrive</td><td class="wrap">Check spam and wait a few minutes. If it still has not come, ask your website developer to reset it for you.</td></tr>
+    <tr><td class="wrap">“Could not load submissions.”</td><td class="wrap">The admin panel’s storage is not responding. Press <strong>Refresh</strong> after a few minutes. If it continues, tell your website developer. New enquiries still reach you by email meanwhile.</td></tr>
+    <tr><td class="wrap">An email ends with “(not saved to dashboard)”</td><td class="wrap">That lead exists only in the email. Follow up from your inbox.</td></tr>
+    <tr><td class="wrap">A visitor says a form is not working</td><td class="wrap">Ask them to message +91 82879 80063 on WhatsApp, and tell your website developer.</td></tr>
+    <tr><td class="wrap">You changed a lead but the change is gone</td><td class="wrap">Press <strong>Save lead details</strong> after changing the source, marker, date, status or notes.</td></tr>
+    <tr><td class="wrap">You archived a lead by mistake</td><td class="wrap">Tick <strong>Include archived</strong>, find the lead and press <strong>Restore lead</strong>.</td></tr>
+    <tr><td class="wrap">You deleted a lead by mistake</td><td class="wrap">Deleting is permanent. If an email alert was sent for that lead, the details are still in your inbox.</td></tr>
+  </table>
+  <div class="note"><p class="eyebrow">Tip</p><p>Use <strong>Archive</strong> for anything you might want again and keep <strong>Delete</strong> for test entries only.</p></div>
+</section>
+
+</body>
+</html>
