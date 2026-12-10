@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "schedules": {
+    "keep-supabase-active": {
+      "schedule": "0 3 * * *",
+      "path": "/api/public-sources",
+      "requestMethod": "GET"
+    }
+  }
+}
