@@ -1,0 +1,40 @@
+name: Keep Supabase awake
+
+# Free Supabase projects pause after about a week without database activity.
+# The Vercel schedule in vercel.json pings once a day; this workflow pings
+# every six hours from a different provider, so a single failed run or a
+# Vercel hiccup cannot let the project drift into a paused state.
+#
+# The endpoint only reads the lead-sources table, so the ping is a real
+# database query. No secrets are used: the URL is public.
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping the lead-sources endpoint
+        run: |
+          url="https://www.groverco.in/api/public-sources"
+          for attempt in 1 2 3; do
+            if body=$(curl -fsS --max-time 30 "$url"); then
+              if printf '%s' "$body" | grep -q '"sources"'; then
+                echo "Attempt $attempt: database answered."
+                printf '%s\n' "$body" | head -c 300
+                exit 0
+              fi
+              echo "Attempt $attempt: unexpected response."
+            else
+              echo "Attempt $attempt: request failed."
+            fi
+            sleep 20
+          done
+          echo "::error::The Supabase ping failed three times in a row."
+          exit 1
