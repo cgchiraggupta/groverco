@@ -130,7 +130,7 @@ function resourceWhatsAppHref() {
   if (name) details.push(`Name: ${name}`);
   if (phone) details.push(`Phone: ${phone}`);
   if (guide) details.push(`Guide I downloaded: ${guide}`);
-  const lines = ['Hi Nishant, I would like a custom resource made for my business.'];
+  const lines = ['Hi Admin, I would like a custom resource made for my business.'];
   if (details.length) lines.push('', ...details);
   lines.push('', 'I found you through the Grover & Co. free resources page.');
   return `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(lines.join('\n'))}`;
