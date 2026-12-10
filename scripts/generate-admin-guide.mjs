@@ -50,6 +50,10 @@ const encode = value => Buffer.from(JSON.stringify(value)).toString('base64url')
 const token = `${encode({ alg: 'HS256', typ: 'JWT' })}.${encode({ sub: id(9), role: 'authenticated', exp: Math.floor(now / 1000) + 3600 })}.sample`;
 const user = { id: id(9), aud: 'authenticated', role: 'authenticated', email: 'admin@example.com', email_confirmed_at: iso(30 * day), created_at: iso(30 * day), app_metadata: {}, user_metadata: {} };
 const json = body => ({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+const resourceSamples = [
+  { id: '20000000-0000-4000-8000-000000000001', title: 'Brand launch checklist', summary: 'Ten steps to prepare a business before launch day.', fileName: 'brand-launch-checklist.pdf', size: 486000, isActive: true, createdAt: iso(12 * day), fileAvailable: true, url: 'https://sample-project.supabase.co/storage/v1/object/public/grover-resources/resources/sample-one.pdf' },
+  { id: '20000000-0000-4000-8000-000000000002', title: 'Creator rate card template', summary: 'A simple starting point for pricing collaborations.', fileName: 'rate-card-template.pdf', size: 264000, isActive: true, createdAt: iso(20 * day), fileAvailable: true, url: 'https://sample-project.supabase.co/storage/v1/object/public/grover-resources/resources/sample-two.pdf' }
+];
 
 await build({ root, logLevel: 'warn' });
 const server = await preview({ root, logLevel: 'warn', preview: { host: '127.0.0.1', port: 4179, strictPort: false } });
@@ -65,6 +69,7 @@ try {
   await context.route('https://sample-project.supabase.co/**', route => route.fulfill(json(route.request().url().includes('/token') ? { access_token: token, token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(now / 1000) + 3600, refresh_token: 'sample-refresh', user } : user)));
   await context.route('**/api/admin-submissions*', route => route.fulfill(json({ submissions })));
   await context.route('**/api/admin-sources', route => route.fulfill(json({ sources })));
+  await context.route('**/api/admin-resources', route => route.fulfill(json({ resources: resourceSamples })));
   await context.route('**/formsubmit.co/**', route => route.abort());
   await context.route('**/api/submissions', route => route.abort());
   const page = await context.newPage();
@@ -140,6 +145,10 @@ try {
   await page.evaluate(() => [...document.querySelectorAll('#source-list .source-row')].forEach((row, index, rows) => { if (index > 2 && index < rows.length - 1) row.style.display = 'none'; }));
   await mark([[1, '#source-form button', 'tr'], [2, '#source-list .source-row input', 'tl'], [3, '#source-list .source-row .source-active'], [4, '#source-list .source-row button', 'tr'], [5, '#source-list .source-row.is-paused .source-active']]);
   await area(['.source-manager'], '12-admin-sources', 14);
+  await mark([[1, '#new-resource-title', 'left'], [2, '#new-resource-summary', 'left'], [3, '#new-resource-file', 'left'], [4, '#resource-form button', 'tr'],
+    [5, '#resource-list .resource-actions a', 'tr'], [6, '#resource-list .resource-actions button:nth-of-type(1)', 'tr'], [7, '#resource-list .resource-actions button:nth-of-type(2)', 'tr']]);
+  await area(['.resource-manager'], '16-admin-resources', 14);
+  await mark([]);
   await page.selectOption('#match-business', id(2));
   await page.waitForTimeout(300);
   await mark([[1, '.match-panel label', 'right', 0, -12], [2, '.match-candidate .match-reasons'], [3, '.match-candidate a.admin-link', 'tr']]);

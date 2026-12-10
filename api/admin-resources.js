@@ -162,9 +162,9 @@ export default async function handler(req, res) {
     const item = items.find(entry => entry.id === id);
     if (!item) return res.status(404).json({ error: 'Guide not found.' });
     if (req.method === 'DELETE') {
-      const removed = item.path ? await removeObjects(base, secret, [item.path]) : { status: 0 };
+      if (item.path) await removeObjects(base, secret, [item.path]);
       await writeIndex(base, secret, items.filter(entry => entry.id !== id));
-      return res.status(200).json({ deleted: id, debug: removed });
+      return res.status(200).json({ deleted: id });
     }
     if (Object.hasOwn(req.body || {}, 'title')) {
       const title = validateText(req.body.title, 1, 120);

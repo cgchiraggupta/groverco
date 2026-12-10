@@ -8,3 +8,4 @@ logo/
 test-results/
 .vercel
 supabase/.temp/
+probe.mjs
