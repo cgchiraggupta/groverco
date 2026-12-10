@@ -70,8 +70,38 @@ async function fileExists(base, secret, path) {
   } catch { return false; }
 }
 
-function clean(item) {
-  return {
+async function removeObjects(base, secret, paths) {
+  if (!paths.length) return;
+  await fetch(`${base}/storage/v1/object/${BUCKET}`, {
+    method: 'DELETE',
+    headers: storageHeaders(secret, { 'Content-Type': 'application/json' }),
+    body: JSON.stringify({ prefixes: paths }),
+    signal: AbortSignal.timeout(10000)
+  }).catch(() => {});
+}
+
+async function sweepOrphans(base, secret, items) {
+  try {
+    const response = await fetch(`${base}/storage/v1/object/list/${BUCKET}`, {
+      method: 'POST',
+      headers: storageHeaders(secret, { 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ prefix: 'resources', limit: 100 }),
+      signal: AbortSignal.timeout(8000)
+    });
+    if (!response.ok) return;
+    const files = await response.json().catch(() => []);
+    if (!Array.isArray(files)) return;
+    const known = new Set(items.map(item => item.path));
+    const orphans = files
+      .filter(file => file && typeof file.name === 'string' && file.id)
+      .map(file => `resources/${file.name}`)
+      .filter(path => !known.has(path))
+      .slice(0, 20);
+    await removeObjects(base, secret, orphans);
+  } catch { /* A failed sweep must never block the panel. */ }
+}
+
+function clean(item) {  return {
     id: item.id, title: item.title, summary: item.summary,
     fileName: item.fileName || '', size: Number(item.size || 0),
     isActive: item.isActive !== false, createdAt: item.createdAt,
@@ -98,6 +128,7 @@ export default async function handler(req, res) {
     if (req.method === 'GET') {
       const items = await readIndex(base, secret);
       const checks = await Promise.all(items.map(item => fileExists(base, secret, item.path)));
+      await sweepOrphans(base, secret, items);
       return res.status(200).json({ resources: items.map((item, index) => ({ ...clean({ ...item, base }), fileAvailable: checks[index] })) });
     }
     if (req.method === 'POST') {
@@ -127,12 +158,7 @@ export default async function handler(req, res) {
     const item = items.find(entry => entry.id === id);
     if (!item) return res.status(404).json({ error: 'Guide not found.' });
     if (req.method === 'DELETE') {
-      if (item.path) {
-        await fetch(`${base}/storage/v1/object/${BUCKET}/${item.path}`, {
-          method: 'DELETE', headers: storageHeaders(secret, { 'Content-Type': 'application/json' }),
-          body: JSON.stringify({ prefixes: [item.path] }), signal: AbortSignal.timeout(10000)
-        }).catch(() => {});
-      }
+      if (item.path) await removeObjects(base, secret, [item.path]);
       await writeIndex(base, secret, items.filter(entry => entry.id !== id));
       return res.status(200).json({ deleted: id });
     }
