@@ -71,13 +71,17 @@ async function fileExists(base, secret, path) {
 }
 
 async function removeObjects(base, secret, paths) {
-  if (!paths.length) return;
-  await fetch(`${base}/storage/v1/object/${BUCKET}`, {
-    method: 'DELETE',
-    headers: storageHeaders(secret, { 'Content-Type': 'application/json' }),
-    body: JSON.stringify({ prefixes: paths }),
-    signal: AbortSignal.timeout(10000)
-  }).catch(() => {});
+  if (!paths.length) return { status: 0 };
+  try {
+    const response = await fetch(`${base}/storage/v1/object/${BUCKET}`, {
+      method: 'DELETE',
+      headers: storageHeaders(secret, { 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ prefixes: paths }),
+      signal: AbortSignal.timeout(10000)
+    });
+    const text = await response.text().catch(() => '');
+    return { status: response.status, text: text.slice(0, 300) };
+  } catch (error) { return { status: -1, text: String(error && error.message) }; }
 }
 
 async function sweepOrphans(base, secret, items) {
@@ -158,9 +162,9 @@ export default async function handler(req, res) {
     const item = items.find(entry => entry.id === id);
     if (!item) return res.status(404).json({ error: 'Guide not found.' });
     if (req.method === 'DELETE') {
-      if (item.path) await removeObjects(base, secret, [item.path]);
+      const removed = item.path ? await removeObjects(base, secret, [item.path]) : { status: 0 };
       await writeIndex(base, secret, items.filter(entry => entry.id !== id));
-      return res.status(200).json({ deleted: id });
+      return res.status(200).json({ deleted: id, debug: removed });
     }
     if (Object.hasOwn(req.body || {}, 'title')) {
       const title = validateText(req.body.title, 1, 120);
