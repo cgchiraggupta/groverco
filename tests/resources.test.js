@@ -45,7 +45,7 @@ test('public resources return an empty list before the first upload', async () =
   const restore = withEnv();
   const originalFetch = globalThis.fetch;
   try {
-    globalThis.fetch = async () => ({ ok: false, status: 404, json: async () => ({}) });
+    globalThis.fetch = async () => ({ ok: false, status: 404, json: async () => ({}), text: async () => '' });
     const res = makeRes();
     await publicHandler({ method: 'GET', headers: {} }, res);
     assert.equal(res.code, 200);
@@ -64,7 +64,7 @@ test('an administrator can publish a guide and receive an upload token', async (
       if (target.endsWith('/storage/v1/bucket')) return { ok: true, json: async () => ({}) };
       if (target.includes('/object/upload/sign/')) return { ok: true, json: async () => ({ token: 'signed-token' }) };
       if (target.endsWith('/object/grover-resources/index.json') && options.method === 'POST') { writes.push(JSON.parse(options.body)); return { ok: true, json: async () => ({}) }; }
-      if (target.endsWith('/object/grover-resources/index.json')) return { ok: false, status: 404, json: async () => ({}) };
+      if (target.endsWith('/object/grover-resources/index.json')) return { ok: false, status: 404, json: async () => ({}), text: async () => '' };
       return { ok: true, json: async () => ({}) };
     };
     const res = makeRes();

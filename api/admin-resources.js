@@ -42,10 +42,13 @@ async function readIndex(base, secret) {
   const response = await fetch(`${base}/storage/v1/object/${BUCKET}/${INDEX}`, {
     headers: storageHeaders(secret), signal: AbortSignal.timeout(10000)
   });
-  if (response.status === 404) return [];
-  if (!response.ok) throw new Error('Could not read the resource list.');
-  const data = await response.json().catch(() => []);
-  return Array.isArray(data) ? data : [];
+  if (response.ok) {
+    const data = await response.json().catch(() => []);
+    return Array.isArray(data) ? data : [];
+  }
+  const text = await response.text().catch(() => '');
+  if (response.status === 404 || /NoSuchKey|not_found|Object not found/i.test(text)) return [];
+  throw new Error('Could not read the resource list.');
 }
 
 async function writeIndex(base, secret, items) {
